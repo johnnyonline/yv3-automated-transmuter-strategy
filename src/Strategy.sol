@@ -560,10 +560,13 @@ contract AutomatedTransmuterStrategy is BaseHealthCheck {
     }
 
     /// @notice Amount of `asset` a kick should auction right now
-    /// @dev 0 if an auction is live, cooling down, shut down, or the ladder is full
+    /// @dev 0 if an auction is live, cooling down, shut down, on bad debt, or the ladder is full
     /// @return Amount of `asset` to auction
     function _kickable() internal view returns (uint256) {
         if (TokenizedStrategy.isShutdown()) return 0;
+
+        // Don't buy alAsset on bad debt
+        if (_badDebtMultiplier() != _WAD) return 0;
 
         // If active auction, wait
         if (ASSET_AUCTION.isActive(address(asset))) return 0;

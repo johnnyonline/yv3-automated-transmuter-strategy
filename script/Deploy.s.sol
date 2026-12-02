@@ -29,7 +29,7 @@ contract Deploy is Script {
 
     address public constant SMS = 0x16388463d60FFE0661Cf7F1f31a7D658aC790ff7; // SMS mainnet
     address public constant ACCOUNTANT = 0x5A74Cb32D36f2f517DB6f7b0A0591e09b22cDE69; // SMS mainnet accountant
-    address public constant DEPLOYER = 0x285E3b1E82f74A99D07D2aD25e159E75382bB43B; // johnnyonline.eth
+    address public constant DEPLOYER = 0x420ACF637D662b80cca8bEfb327AA24039E7e0Fa; // gm.johnnyonline.eth
     address public constant YHAAS = 0x604e586F17cE106B64185A7a0d2c1Da5bAce711E; // yHAAS
 
     address public constant USDC = 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48;
@@ -68,6 +68,14 @@ contract Deploy is Script {
         s_newStrategy.setKeeper(s_keeper);
         s_newStrategy.setPendingManagement(s_management);
         s_newStrategy.setEmergencyAdmin(s_emergencyAdmin);
+
+        // Test in prod config
+        if (!isTest) {
+            s_newStrategy.setAllowed(_deployer, true);
+            s_newStrategy.setAuctionAmounts(100e6, 10_000e6);
+            s_newStrategy.setAuctionPrices(1.05e18, 1.02e18);
+            s_newStrategy.setLossLimitRatio(1);
+        }
 
         vm.stopBroadcast();
 

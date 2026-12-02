@@ -429,6 +429,18 @@ contract OperationTest is Setup {
         (shouldKick,) = strategy.auctionTrigger(address(asset));
         assertTrue(shouldKick);
 
+        // Bad debt blocks kicks
+        address alchemist = strategy.ALCHEMIST();
+        uint256 issued = IAlchemistV3(alchemist).totalSyntheticsIssued();
+        vm.mockCall(
+            alchemist, abi.encodeWithSelector(IAlchemistV3.totalSyntheticsIssued.selector), abi.encode(issued * 10)
+        );
+        (shouldKick,) = strategy.auctionTrigger(address(asset));
+        assertFalse(shouldKick);
+        vm.clearMockedCalls();
+        (shouldKick,) = strategy.auctionTrigger(address(asset));
+        assertTrue(shouldKick);
+
         // Shutdown blocks kicks
         vm.prank(emergencyAdmin);
         strategy.shutdownStrategy();
